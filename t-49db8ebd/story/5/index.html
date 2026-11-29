@@ -1311,6 +1311,10 @@ if(!o||Object.keys(u).length){o={entry_path:location.pathname,referrer_host:(doc
     return 'It’s '+(/^[aeiou]/.test(w)?'an ':'a ')+w+'.'; }
   function frameOf(line,key){ var i=line.toLowerCase().indexOf(String(key).split('|')[0].slice(0,3)); return i>0?line.slice(0,i).trim()+' …':''; }
   var HOMO={tail:'tale',pie:'\\bpi\\b|pye',sun:'son',red:'read',bee:'\\bbe\\b|\\bb\\b',sea:'see',nose:'knows',two:'\\bto\\b|too',four:'\\bfor\\b',eight:'ate',one:'won',eye:'\\bi\\b',meat:'meet',pear:'pair',bear:'bare',hair:'hare',deer:'dear',flower:'flour',night:'knight',road:'rode',sail:'sale',week:'weak',toe:'tow'};
+  // 29.11.2026 (Оксана, «Да»): у малышей страница фоники короче — 5 слов «сложи звуки», «прочитай слово» только для 3 простых (read),
+  // одинаковая подсказка — один раз в начале серии. Работает с парами blend→voice из blendIt / blend8 (Пиноккио) / seedIt (Мэри).
+  function shortRead(steps,read){ var seen={}; return steps.filter(function(st){ return st.t!=='voice'||read.indexOf(st.show)>=0; })
+    .map(function(st){ var c={}, k; for(k in st) c[k]=st[k]; if(c.ru&&seen[c.t+'|'+c.ru]) delete c.ru; else if(c.ru) seen[c.t+'|'+c.ru]=1; return c; }); }
   var blendIt=function(list){ var out=[]; list.forEach(function(x){ var w=x[0].join('');
     out.push({t:'blend',g:x[0],q:'Tap the sounds. Blend them!',ru:(state.track==='experts'?"Tap the sounds in order and blend them into a word.":'Нажимай звуки по очереди и сливай их в слово.')});
     out.push({t:'voice',show:w,pic:'w:'+w,reveal:1,late:1,q:'Read the word!',want:[HOMO[w]?w+'|'+HOMO[w]:w],line:w,sec:4,ru:(state.track==='experts'?"Read the word aloud to reveal the picture beneath the snow.":'Прочитай слово вслух — и картинка покажется из-под снега.')}); }); return out; };
@@ -1898,7 +1902,7 @@ if(!o||Object.keys(u).length){o={entry_path:location.pathname,referrer_host:(doc
                         {pic:'i:dog',feel:'i:hungry',name:'Toto',ask:'Is he hungry?',opts:[['Yes, he is.',1],['No, he isn’t.']]}]},
                {t:'voice',pic:'i:happy',q:'Say it: I’m happy!',want:['im','i am','happy','hap'],line:'I’m happy!',ru:'Взрослому: ребёнок говорит про себя: I’m happy! (не «I happy» — нужно am).'}]},
       read:{lock:{t:'glasses',mode:'tiles',answer:'DOG',q:'Emerald glasses! Put them on.',ru:'Взрослому: в Изумрудном городе все носят зелёные очки. Наденьте их — среди цветных букв засветятся зелёные. Нажимайте зелёные буквы по порядку — получится слово. Потом найдите картинку.',opts:[['w:dog',1],['w:fish'],['w:ship']]},
-        steps:blendIt([[['d','o','g']],[['t','i','n']],[['b','i','g']],[['y','e','s']],[['sh','i','p']],[['sh','o','p']],[['f','i','sh']],[['sh','ee','p']],[['b','r','u','sh']],[['m','o','th']]])},
+        steps:shortRead(blendIt([[['d','o','g']],[['sh','i','p']],[['f','i','sh']],[['sh','ee','p']],[['m','o','th']]]),['dog','ship','fish'])},
       write:{steps:[{t:'bricks',pre:'I’m ',q:'Yellow bricks with letters! Make: I’m …',ru:'Взрослому: кирпичи жёлтой дороги с буквами. Соберите SAD — получится «I’m sad».',word:'SAD'},
                {t:'bricks',pre:'I’m ',q:'Now make HAPPY!',ru:'Взрослому: а теперь HAPPY — «I’m happy». Две буквы P подряд!',word:'HAPPY'},
                {t:'choose',q:'How are you today? Tap!',ru:(state.track==='experts'?"Взрослому: «Как ты сегодня?» Выберите лицо — получится целое предложение. Speakте его вместе.":'Взрослому: «Как ты сегодня?» Выберите лицо — получится целое предложение. Скажите его вместе.'),pics:1,opts:['i:happy','i:tired','i:hungry'],tpl:'I’m {}!'}]},
@@ -2005,7 +2009,7 @@ if(!o||Object.keys(u).length){o={entry_path:location.pathname,referrer_host:(doc
   L.experts.write.steps[0].note="Describe Oz. Include two comparisons (such as greener than or as dark as) and one superlative (such as the most beautiful). Write 30–40 words.";
   L.experts.read.steps.filter(function(s){return s.t==='retell';}).forEach(function(s){s.note='Retell in 5–6 sentences. Use at least '+s.need+' words or phrases from the list. You can speak or type your answer.';});
   var REPORT={
-    little:{words:'happy, sad, scared, tired, hungry, friend, lion, dog',grammar:'I’m … · He’s / She’s … · Is he …? Yes, he is / No, he isn’t (не «He are sad»)',more:'Фоника: повтор (dog, tin, big, yes) + sh, th (ship, shop, fish, sheep, brush, moth)'},
+    little:{words:'happy, sad, scared, tired, hungry, friend, lion, dog',grammar:'I’m … · He’s / She’s … · Is he …? Yes, he is / No, he isn’t (не «He are sad»)',more:'Фоника: повтор (dog) + sh, th (ship, fish, sheep, moth)'},
     explorers:{words:'kind / unkind, friendly, shy, confident, brave, scared, clever, lazy, quiet / noisy',grammar:'Is he …? vs Does he …? · краткие ответы Yes, he is / No, he doesn’t',more:'Чтение: «Three Friends on the Road» + пересказ, просьба к Волшебнику'},
     experts:{words:'desert, forest, field, hill, mountain, valley, river, lake, path, bridge, wide, narrow, dry, dangerous',grammar:'-er / the -est, more / the most, better / the best, worse / the worst, as … as',more:(state.track==='experts'?"Reading: The Road to the Emerald City (A2 Key-style cloze), retelling, a 30–40-word postcard from Oz":'Чтение: «The Road to the Emerald City» (A2 Key, текст с пропусками) + пересказ, открытка из Оз 30–40 слов')}
   };

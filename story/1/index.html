@@ -1191,6 +1191,10 @@ if(!o||Object.keys(u).length){o={entry_path:location.pathname,referrer_host:(doc
     return 'It’s '+(/^[aeiou]/.test(w)?'an ':'a ')+w+'.'; }
   function frameOf(line,key){ var i=line.toLowerCase().indexOf(String(key).split('|')[0].slice(0,3)); return i>0?line.slice(0,i).trim()+' …':''; }
   var HOMO={tail:'tale',pie:'\\bpi\\b|pye',sun:'son',red:'read',bee:'\\bbe\\b|\\bb\\b',sea:'see',nose:'knows',two:'\\bto\\b|too',four:'\\bfor\\b',eight:'ate',one:'won',eye:'\\bi\\b',meat:'meet',pear:'pair',bear:'bare',hair:'hare',deer:'dear',flower:'flour',night:'knight',road:'rode',sail:'sale',week:'weak',toe:'tow'};
+  // 29.11.2026 (Оксана, «Да»): у малышей страница фоники короче — 5 слов «сложи звуки», «прочитай слово» только для 3 простых (read),
+  // одинаковая подсказка — один раз в начале серии. Работает с парами blend→voice из blendIt / blend8 (Пиноккио) / seedIt (Мэри).
+  function shortRead(steps,read){ var seen={}; return steps.filter(function(st){ return st.t!=='voice'||read.indexOf(st.show)>=0; })
+    .map(function(st){ var c={}, k; for(k in st) c[k]=st[k]; if(c.ru&&seen[c.t+'|'+c.ru]) delete c.ru; else if(c.ru) seen[c.t+'|'+c.ru]=1; return c; }); }
   var blendIt=function(list){ var out=[]; list.forEach(function(x){ var w=x[0].join('');
     out.push({t:'blend',g:x[0],q:'Tap the sounds. Blend them!',ru:(state.track==='experts'?"Tap the sounds in order and blend them into a word.":'Нажимай звуки по очереди и сливай их в слово.')});
     out.push({t:'voice',show:w,pic:'w:'+w,reveal:1,late:1,q:'Read the word!',want:[HOMO[w]?w+'|'+HOMO[w]:w],line:w,sec:4,ru:(state.track==='experts'?"Read the word aloud to reveal the picture beneath the snow.":'Прочитай слово вслух — и картинка покажется из-под снега.')}); }); return out; };
@@ -1774,7 +1778,7 @@ if(!o||Object.keys(u).length){o={entry_path:location.pathname,referrer_host:(doc
                {t:'who2',q:'And now? Do you like milk?',ru:'Взрослому: на вопрос «Do you like milk?» отвечают Yes, I do — а мышь говорит Yes, I like. Кто прав?',good:'Yes, I do.',bad:'Yes, I like.'},
                {t:'voice',pic:'i:icecream',q:'Do you like ice cream?',want:['yes','no','i do','i don'],line:'Yes, I do!',ru:'Взрослому: ребёнок отвечает голосом: Yes, I do! или No, I don’t!'}]},
       read:{steps:[{t:'picode',q:'The mice locked the page! First sounds make a word.',ru:(state.track==='experts'?"Взрослому: мыши заперли страницу. Нажимайте картинки по порядку — первый sound каждой даёт букву. Сложите soundи в слово и найдите его картинку.":'Взрослому: мыши заперли страницу. Нажимайте картинки по порядку — первый звук каждой даёт букву. Сложите звуки в слово и найдите его картинку.'),pics:['i:honey','w:ant','i:tiger'],word:'hat',opts:[['w:hat',1],['w:cat'],['w:jam']]}]
-             .concat(blendIt([[['j','a','m']],[['h','a','m']],[['c','u','p']],[['m','u','g']],[['f','i','sh']],[['p','a','n']],[['t','ai','l']],[['r','ai','n']],[['t','oa','s','t']],[['p','ie']]]))},
+             .concat(shortRead(blendIt([[['j','a','m']],[['t','ai','l']],[['r','ai','n']],[['t','oa','s','t']],[['p','ie']]]),['jam','rain','pie']))},
       write:{steps:[{t:'letters',paws:1,pre:'I like ',q:'Rabbit tracks! Make: I like …',ru:'Взрослому: кролик оставил следы с буквами. Соберите по следам слово JAM — получится «I like jam».',word:'JAM'},
                {t:'choose',q:'What do you like? Tap!',ru:(state.track==='experts'?"Взрослому: выберите картинку — получится целое предложение. Speakте его вместе.":'Взрослому: выберите картинку — получится целое предложение. Скажите его вместе.'),pics:1,opts:['i:cake','i:apple','i:bananas','i:icecream'],tpl:'I like {}!'}]},
       speak:{steps:[{t:'voice',pic:'g:08_v5_alice',q:'Tell Alice: what do you like? I like …',want:['like'],line:'I like cake! I like apples!',sec:8,ru:'Взрослому: ребёнок рассказывает Алисе, что любит: I like … (одно-два предложения).'},
@@ -1867,7 +1871,7 @@ if(!o||Object.keys(u).length){o={entry_path:location.pathname,referrer_host:(doc
   L.experts.write.steps[0].note="Invite a friend: say when and where the party is, and what food or drink there will be. Use come or join and some, any or a lot of.";
   L.experts.read.steps.filter(function(s){return s.t==='retell';}).forEach(function(s){s.note='Retell in 5–6 sentences. Use at least '+s.need+' words or phrases from the list. You can speak or type your answer.';});
   var REPORT={
-    little:{words:'apple, banana, cake, cheese, fish, ice cream, milk, egg',grammar:'I like … / I don’t like … · Do you like …? Yes, I do / No, I don’t',more:'Фоника: повтор букв (jam, ham, cup, mug, fish, pan) + ai, oa, ie (tail, rain, toast, pie)'},
+    little:{words:'apple, banana, cake, cheese, fish, ice cream, milk, egg',grammar:'I like … / I don’t like … · Do you like …? Yes, I do / No, I don’t',more:'Фоника: повтор букв (jam) + ai, oa, ie (tail, rain, toast, pie)'},
     explorers:{words:'cheese, chicken, mushrooms, tomatoes, onions, biscuits, sweet, savoury, spicy, crunchy, soft',grammar:'I’d like some … / I’d like a … · a lot of + -s',more:'Чтение: «A Mad Tea Party» + пересказ по картинкам'},
     experts:{words:'bread, butter, sugar, juice, flour, salt, a slice / cup / bottle / piece / packet / jar of',grammar:'countable / uncountable · some / any · much / many / a lot of',more:(state.track==='experts'?"Reading: The Mad Tea Party (A2 Key-style cloze), retelling, a 25–35-word invitation":'Чтение: «The Mad Tea Party» (cloze в формате A2 Key) + пересказ, приглашение 25–35 слов')}
   };

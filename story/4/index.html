@@ -1246,6 +1246,10 @@ if(!o||Object.keys(u).length){o={entry_path:location.pathname,referrer_host:(doc
     return 'It’s '+(/^[aeiou]/.test(w)?'an ':'a ')+w+'.'; }
   function frameOf(line,key){ var i=line.toLowerCase().indexOf(String(key).split('|')[0].slice(0,3)); return i>0?line.slice(0,i).trim()+' …':''; }
   var HOMO={tail:'tale',pie:'\\bpi\\b|pye',sun:'son',red:'read',bee:'\\bbe\\b|\\bb\\b',sea:'see',nose:'knows',two:'\\bto\\b|too',four:'\\bfor\\b',eight:'ate',one:'won',eye:'\\bi\\b',meat:'meet',pear:'pair',bear:'bare',hair:'hare',deer:'dear',flower:'flour',night:'knight',road:'rode',sail:'sale',week:'weak',toe:'tow'};
+  // 29.11.2026 (Оксана, «Да»): у малышей страница фоники короче — 5 слов «сложи звуки», «прочитай слово» только для 3 простых (read),
+  // одинаковая подсказка — один раз в начале серии. Работает с парами blend→voice из blendIt / blend8 (Пиноккио) / seedIt (Мэри).
+  function shortRead(steps,read){ var seen={}; return steps.filter(function(st){ return st.t!=='voice'||read.indexOf(st.show)>=0; })
+    .map(function(st){ var c={}, k; for(k in st) c[k]=st[k]; if(c.ru&&seen[c.t+'|'+c.ru]) delete c.ru; else if(c.ru) seen[c.t+'|'+c.ru]=1; return c; }); }
   var blendIt=function(list){ var out=[]; list.forEach(function(x){ var w=x[0].join('');
     out.push({t:'blend',g:x[0],q:'Tap the sounds. Blend them!',ru:(state.track==='experts'?"Tap the sounds in order and blend them into a word.":'Нажимай звуки по очереди и сливай их в слово.')});
     out.push({t:'voice',show:w,pic:'w:'+w,reveal:1,late:1,q:'Read the word!',want:[HOMO[w]?w+'|'+HOMO[w]:w],line:w,sec:4,ru:(state.track==='experts'?"Read the word aloud to reveal the picture beneath the snow.":'Прочитай слово вслух — и картинка покажется из-под снега.')}); }); return out; };
@@ -1829,7 +1833,7 @@ if(!o||Object.keys(u).length){o={entry_path:location.pathname,referrer_host:(doc
                {t:'put',q:'Listen and put the clue in the right place!',ru:(state.track==='experts'?"Взрослому: Book говорит, куда положить вещь: in — в коробку, on — на коробку, under — под коробку. Нажмите вещь, потом место.":'Взрослому: Книга говорит, куда положить вещь: in — в коробку, on — на коробку, under — под коробку. Нажмите вещь, потом место.'),items:[['w:car','in'],['i:doll','on'],['i:ball','under']]},
                {t:'voice',pic:'w:box',q:'Where’s the car? It’s in the box!',want:['in','box','its'],line:'It’s in the box!',ru:'Взрослому: ребёнок повторяет голосом: It’s in the box!'}]},
       read:{lock:{t:'sym',mode:'tiles',answer:'BOX',q:'Dancing men! The mice wrote a word.',ru:'Взрослому: у каждого человечка своя буква — ключ на стене (вверху). Для каждого человечка внизу найдите такого же в ключе и нажмите — откроется буква. Сначала попробуйте сами!',opts:[['w:box',1],['w:fox'],['w:cup']]},
-        steps:blendIt([[['b','o','x']],[['qu','i','z']],[['p','e','n']],[['c','u','p']],[['l','oo','k']],[['b','oo','k']],[['f','oo','t']],[['ch','i','p']],[['ch','o','p']],[['ch','i','n']]])},
+        steps:shortRead(blendIt([[['b','o','x']],[['b','oo','k']],[['f','oo','t']],[['ch','i','p']],[['ch','o','p']]]),['box','book','chip'])},
       write:{steps:[{t:'letters',paws:1,pre:'It’s in the ',q:'Footprints with letters! Make: It’s in the …',ru:'Взрослому: сыщик идёт по следам с буквами. Соберите BOX — получится «It’s in the box».',word:'BOX'},
                {t:'choose',q:'What’s in the box? Tap!',ru:(state.track==='experts'?"Взрослому: выберите вещь — получится целое предложение. Speakте его вместе.":'Взрослому: выберите вещь — получится целое предложение. Скажите его вместе.'),pics:1,opts:['i:ball','i:doll','i:teddybear'],tpl:'The {} is in the box!'}]},
       speak:{steps:[{t:'voice',pic:'i:violin',q:'Where’s my violin? It’s under the …',want:['under','on','in','its'],line:'It’s under the table!',sec:6,ru:'Взрослому: Шерлок потерял скрипку. Ребёнок отвечает голосом: It’s under the table! / It’s on the chair!'},
@@ -1930,7 +1934,7 @@ if(!o||Object.keys(u).length){o={entry_path:location.pathname,referrer_host:(doc
   L.experts.write.steps[0].note="Describe what the witnesses were doing, what happened and who the thieves were. Use the Past Continuous, the Past Simple and when or while.";
   L.experts.read.steps.filter(function(s){return s.t==='retell';}).forEach(function(s){s.note='Retell in 5–6 sentences. Use at least '+s.need+' words or phrases from the list. You can speak or type your answer.';});
   var REPORT={
-    little:{words:'ball, doll, car, teddy, book, bag, pencil, box',grammar:'Where’s the …? · It’s in / on / under the …',more:'Фоника: повтор букв (box, quiz, pen, cup) + oo, ch (look, book, foot, chip, chop, chin)'},
+    little:{words:'ball, doll, car, teddy, book, bag, pencil, box',grammar:'Where’s the …? · It’s in / on / under the …',more:'Фоника: повтор букв (box) + oo, ch (book, foot, chip, chop)'},
     explorers:{words:'short / long, curly / straight, blonde / dark hair, beard, moustache, glasses, freckles, tall, thin',grammar:'He’s got / He hasn’t got · Has he got …? · long hair (без a)',more:'Чтение: «Three Witnesses» + доска улик и пересказ, отчёт сыщика'},
     experts:{words:'curly, straight, beard, moustache, freckles, slim, well-built, middle-aged, elderly, honest, nervous, calm, suspicious, witness',grammar:'Past Continuous vs Past Simple · when / while',more:(state.track==='experts'?"Reading: Where Were You at Midnight? (A2 Key-style witness task), retelling, a 30–40-word report":'Чтение: «Where Were You at Midnight?» (A2 Key, кто из свидетелей…) + пересказ, отчёт 30–40 слов')}
   };
