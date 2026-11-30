@@ -37,8 +37,9 @@ button.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5p
 (function(){
   var r=((location.search.match(/[?&]r=([a-z0-9-]{3,40})/i)||[])[1]||'').toLowerCase();
   var box=document.getElementById('qr'), u=document.getElementById('url');
-  if(!r){ box.outerHTML='<p class="err">В ссылке нет кода учителя. Возьмите ссылку в боте «Speak&amp;Smile для школ», написав «ссылка».</p>'; document.getElementById('dl').style.display='none'; return; }
-  var link='https://storyfire.ru/p/school/?r='+r; u.textContent=link;
+  var PARTNER={oxford:'https://storyfire.ru/p/oxford/'}, pp=((location.search.match(/[?&]p=([a-z0-9-]{3,40})/i)||[])[1]||'').toLowerCase();
+  if(!r&&!PARTNER[pp]){ box.outerHTML='<p class="err">В ссылке нет кода учителя. Возьмите ссылку в боте «Speak&amp;Smile для школ», написав «ссылка».</p>'; document.getElementById('dl').style.display='none'; return; }
+  var link=PARTNER[pp]||('https://storyfire.ru/p/school/?r='+r); u.textContent=link;
   try{ new QRCode(box,{text:link,width:520,height:520,correctLevel:QRCode.CorrectLevel.M}); }catch(e){ box.textContent=link; }
   document.getElementById('dl').addEventListener('click',function(){
     var c=box.querySelector('canvas'), src=c?c.toDataURL('image/png'):(box.querySelector('img')||{}).src; if(!src) return;

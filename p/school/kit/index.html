@@ -95,9 +95,13 @@ if(!o||Object.keys(u).length){o={entry_path:location.pathname,referrer_host:(doc
 <script>
 (function(){
   var r=((location.search.match(/[?&]r=([a-z0-9-]{3,40})/i)||[])[1]||'').toLowerCase();
-  var LINK=r?'https://storyfire.ru/p/school/?r='+r:'';
+  // школы-партнёры со своей страницей (30.11.2026: Oxford Club, Таня) — ?p=oxford
+  var PARTNER={oxford:'https://storyfire.ru/p/oxford/'};
+  var pp=((location.search.match(/[?&]p=([a-z0-9-]{3,40})/i)||[])[1]||'').toLowerCase(); if(!PARTNER[pp]) pp='';
+  var LINK=pp?PARTNER[pp]:(r?'https://storyfire.ru/p/school/?r='+r:'');
   var el=function(id){return document.getElementById(id)};
-  if(!r){ el('linkCard').innerHTML='<p class="err">В адресе нет кода вашей ссылки. Откройте эту страницу из бота «Speak&amp;Smile для школ»: напишите там «ссылка».</p>'; }
+  if(pp){ el('link').textContent=LINK; el('qrBtn').href='../qr.html?p='+pp; }
+  else if(!r){ el('linkCard').innerHTML='<p class="err">В адресе нет кода вашей ссылки. Откройте эту страницу из бота «Speak&amp;Smile для школ»: напишите там «ссылка».</p>'; }
   else { el('link').textContent=LINK; el('qrBtn').href='../qr.html?r='+r; }
   var DATA=null;
   function fill(s){ var p=(el('price').value||'').trim()||'[цена]'; return String(s).replace(/\{link\}/g,LINK||'[ваша ссылка]').replace(/\{price\}/g,p); }
