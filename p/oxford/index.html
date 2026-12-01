@@ -416,7 +416,7 @@ if(!o||Object.keys(u).length){o={entry_path:location.pathname,referrer_host:(doc
       <div class="sum">3 500<small>₽</small></div>
       <p class="lead">Это 350 ₽ за историю, как один поход в&nbsp;магазин. А&nbsp;на выходе каникулы с&nbsp;английским и&nbsp;книгами вместо роликов.</p>
       <div class="btns" style="margin-top:8px"><a class="btn btn-ghost" href="../../prolog/">Сначала Пролог</a></div>
-      <p class="note">Записаться можно в школе «Оксфорд Клаб». Оплата и коды доступа — в школе, перед каникулами. Истории откроются с&nbsp;27&nbsp;декабря, доступ остаётся навсегда.</p>
+      <p class="note">Записаться можно в ОЦ ОКСФОРД. Оплата и коды доступа — в школе, перед каникулами. Истории откроются с&nbsp;27&nbsp;декабря, доступ остаётся навсегда.</p>
       <!-- форма предзаписи «Историй у костра» → бот проекта в MAX (nihao-bot /sf/lead через шлюз Яндекса) -->
 <style>
 .sfform{display:grid;gap:12px;margin-top:6px;padding:22px;border-radius:22px;background:rgba(247,238,219,.05);box-shadow:inset 0 0 0 1px rgba(247,238,219,.14)}
@@ -436,7 +436,7 @@ if(!o||Object.keys(u).length){o={entry_path:location.pathname,referrer_host:(doc
 .sfform.done .fields{display:none}
 </style>
 <form class="sfform" id="sfform" novalidate>
-  <h3>Записаться в «Оксфорд Клаб»</h3>
+  <h3>Записаться в ОЦ ОКСФОРД</h3>
   <p class="sub">Оставьте контакт — школа свяжется с вами и запишет ребёнка.</p>
   <div class="fields row">
     <label>Ваше имя<input type="text" name="parent" autocomplete="name" required maxlength="60"></label>
@@ -444,7 +444,7 @@ if(!o||Object.keys(u).length){o={entry_path:location.pathname,referrer_host:(doc
     <label>Фамилия и имя ребёнка<input type="text" name="child" maxlength="80"></label>
     <label>Возраст<select name="age"><option value="">—</option><option>5–7 лет</option><option>8–10 лет</option><option>11–14 лет</option></select></label>
   </div>
-  <div class="fields"><label class="ok"><input type="checkbox" name="consent" required><span>Согласен(на) на обработку моих данных ИП Ежова Т.&nbsp;А. (образовательный центр «Оксфорд Клаб») для записи на квест. Данные нужны только, чтобы с вами связаться.</span></label></div>
+  <div class="fields"><label class="ok"><input type="checkbox" name="consent" required><span>Согласен(на) на обработку моих данных ИП Ежова Т.&nbsp;А. (ОЦ ОКСФОРД) для записи на квест. Данные нужны только, чтобы с вами связаться.</span></label></div>
   <input class="hp" type="text" name="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
   <div class="fields btns"><button class="btn btn-gold" type="submit">Записаться</button></div>
   <p class="msg" id="sfmsg" aria-live="polite"></p>
@@ -463,7 +463,7 @@ if(!o||Object.keys(u).length){o={entry_path:location.pathname,referrer_host:(doc
     if(d.phone.replace(/\D/g,'').length<10){ m.className='msg bad'; m.textContent='Проверьте телефон — нужен номер полностью.'; f.phone.focus(); return; }
     if(!d.consent){ m.className='msg bad'; m.textContent='Отметьте согласие — без него не можем записать.'; return; }
     var b=f.querySelector('button'); b.disabled=true; m.className='msg'; m.textContent='Отправляем…';
-    post(0,JSON.stringify(d)).then(function(j){ if(!j.ok){ throw j; } f.classList.add('done'); m.className='msg good'; m.textContent='Готово! Школа «Оксфорд Клаб» скоро свяжется с вами.'; })
+    post(0,JSON.stringify(d)).then(function(j){ if(!j.ok){ throw j; } f.classList.add('done'); m.className='msg good'; m.textContent='Готово! ОЦ ОКСФОРД скоро свяжется с вами.'; })
       .catch(function(j){ b.disabled=false; m.className='msg bad'; m.textContent=j&&j.error==='rate'?'Слишком много заявок подряд. Попробуйте через час.':'Не получилось отправить. Попробуйте ещё раз или напишите нам напрямую.'; });
   });
 })();
@@ -506,8 +506,9 @@ if(!o||Object.keys(u).length){o={entry_path:location.pathname,referrer_host:(doc
     <details><summary>Мне нужно знать английский, чтобы помогать?</summary><p>Нет. Подсказки для взрослого на русском, вся озвучка на английском уже внутри игры. «Ход для взрослого» рассчитан на любого родителя.</p></details>
     <details><summary>На чём играть?</summary><p>Телефон, планшет или компьютер, прямо в&nbsp;браузере. Ничего устанавливать не нужно. Для заданий на говорение нужен микрофон — на телефоне он есть всегда. Без микрофона тоже можно: ребёнок говорит вслух, взрослый слышит.</p></details>
     <details><summary>Сколько времени в&nbsp;день?</summary><p>12–15 минут у&nbsp;малышей, 15–20 у&nbsp;8–10 лет, 20–25 у&nbsp;старших. Одна история в&nbsp;день — больше игра не даст.</p></details>
+    <details><summary>Как сделать, чтобы ребёнок дошёл до&nbsp;конца?</summary><p>Договориться о&nbsp;призе до&nbsp;первой истории. Для этого есть «Договор у&nbsp;костра», одна страница. Ребёнок выбирает приз за&nbsp;десять значков, вы обещаете. Повесьте его на&nbsp;холодильник, и&nbsp;уговаривать каждый день не&nbsp;придётся. <a href="../../dogovor/">Посмотреть договор</a></p></details>
     <details><summary>Мы уезжаем на праздники. Истории пропадут?</summary><p>Нет. Пропущенная история не сгорает: её можно пройти позже, 8–9 января специально оставлены, чтобы догнать.</p></details>
-    <details><summary>Ребёнок не учится в&nbsp;Speak&nbsp;&amp;&nbsp;Smile. Ему подойдёт?</summary><p>Да. Задания опираются на то, что дети этого возраста проходят в&nbsp;первом полугодии, а&nbsp;уровень вы выбираете сами при старте.</p></details>
+    <details><summary>Ребёнок не учится в&nbsp;ОЦ ОКСФОРД. Ему подойдёт?</summary><p>Да. Задания опираются на то, что дети этого возраста проходят в&nbsp;первом полугодии, а&nbsp;уровень вы выбираете сами при старте.</p></details>
     <details><summary>Что будет 10 января?</summary><p>10 января откроется онлайн-эпилог: встреча у Костра, личная полка героев, выбор книги и именной сертификат. Пройти можно в удобное время. Приходить в школу 10 января не нужно. <a href="../../final/">К эпилогу →</a></p></details>
   </div>
 </section>
@@ -516,7 +517,7 @@ if(!o||Object.keys(u).length){o={entry_path:location.pathname,referrer_host:(doc
 
 <footer>
   <div class="wrap">
-    <b>«Истории у костра»: проект школы английского Speak&nbsp;&amp;&nbsp;Smile. Запись и вопросы — школа «Оксфорд Клаб», Видное: <a href="tel:+79167023959">+7&nbsp;916&nbsp;702-39-59</a> · <a href="http://oxfordclub2016.ru/" target="_blank" rel="noopener">сайт</a> · <a href="https://vk.ru/oxfordclub2016" target="_blank" rel="noopener">ВКонтакте</a> · <a href="https://max.ru/id622705349298_biz" target="_blank" rel="noopener">MAX</a>.</b>
+    <b>«Истории у костра»: проект школы английского Speak&nbsp;&amp;&nbsp;Smile. Запись и вопросы — ОЦ ОКСФОРД, Видное: <a href="tel:+79167023959">+7&nbsp;916&nbsp;702-39-59</a> · <a href="http://oxfordclub2016.ru/" target="_blank" rel="noopener">сайт</a> · <a href="https://vk.ru/oxfordclub2016" target="_blank" rel="noopener">ВКонтакте</a> · <a href="https://max.ru/id622705349298_biz" target="_blank" rel="noopener">MAX</a>.</b>
     <span>Герои из книг, авторские права на которые давно истекли. Все рисунки наши.</span>
     <span>ИП Синцова О. В. · ОГРНИП 312245734100051 · ИНН 245718463277 · <a href="../../oferta/">Оферта</a> · <a href="../../privacy/">Политика данных</a></span>
   </div>
