@@ -665,6 +665,11 @@ header.top .tlvl{margin-left:auto;margin-right:8px;padding:4px 10px;border-radiu
 header.top .topr{margin-left:0}
 .tip-lvl{margin:12px 0 4px;text-align:center;font-size:14px;color:var(--ink)}.tip-lvl .tip-sw{margin-left:8px}
 @media (max-width:480px){ header.top a b{display:none} header.top .tlvl{margin-left:0} }   /* на телефоне: стрелка назад + уровень, название не влезает */
+/* 01.12.2026: вопросы до аудирования */
+.prequs{margin:.2rem auto .9rem;max-width:34rem;width:100%;box-sizing:border-box;padding:.75rem 1rem .8rem;border-radius:14px;background:rgba(43,33,71,.06);box-shadow:inset 0 0 0 1.5px rgba(43,33,71,.18);text-align:left}
+.prequs-h{margin:0 0 .45rem;font-weight:700;font-size:.98rem;line-height:1.35;color:#2b2147}
+.prequs ol{margin:0;padding-left:1.35em;font-size:.95rem;line-height:1.4;color:#2b2147}
+.prequs li+li{margin-top:.3em}
 
 /* ===== общее для всех историй: поле на весь экран ===== */
 [data-scene="board"]{overflow:hidden}
@@ -2421,13 +2426,25 @@ if(!o||Object.keys(u).length){o={entry_path:location.pathname,referrer_host:(doc
     })(q);
   }
   (function(){ var x=$('#sheetX'); if(x) x.addEventListener('click',rlStop,true); window.addEventListener('pagehide',rlStop); })();
+  /* --- 01.12.2026: вопросы ДО аудирования (учитель: «слушают бездумно; как в учебнике — сначала вопросы, потом листенинг, потом снова вопросы»).
+     Explorers и Experts: на экране Listening над видео — список вопросов, на которые потом отвечать. Малыши — без изменений (у них картинки и взрослый). --- */
+  var LISTEN0=R.listen;
+  R.listen=function(body,s,next){ var r=LISTEN0.call(this,body,s,next); try{ preQs(body,s); }catch(e){} return r; };
+  function preQs(body,s){
+    if(T==='little'||!s||!s.qs) return;
+    var qs=s.qs.filter(function(q){ return q.t==='mcq'&&q.q&&!q.pics; }); if(!qs.length) return;
+    var box=el('div','prequs');
+    box.appendChild(el('p','prequs-h',T==='experts'?'Before you listen, read the questions. Then listen for the answers!':'Сначала прочитай вопросы. Потом слушай и ищи ответы!'));
+    var ol=document.createElement('ol'); qs.forEach(function(q){ ol.appendChild(el('li','',esc(q.q))); }); box.appendChild(ol);
+    var at=body.querySelector('.lvid, .pimg, .vplay'); if(at) body.insertBefore(box,at); else body.appendChild(box);
+  }
 
   /* --- stations & events on the board --- */
   var say=$('#boardSay'), ru=$('#boardRu');
   function stationSteps(k){
     var key=ST[k][0], d=L[T][key], steps=[];
     if(d.warm) steps=steps.concat(d.warm);
-    if(key==='listen') steps.push({t:'listen',prompt:d.prompt,ru:d.ru,text:d.text,video:d.video});
+    if(key==='listen') steps.push({t:'listen',prompt:d.prompt,ru:d.ru,text:d.text,video:d.video,qs:d.steps});
     if(d.lock) steps=steps.concat(d.lock);
     if(key==='read'&&d.text) steps.push({t:'readp',title:d.title,ru:d.ru,text:d.text});
     steps=steps.concat(key==='listen'?d.steps.map(function(q){ var c={}; for(var x in q) c[x]=q[x]; c.relisten={text:d.text,video:d.video}; return c; }):d.steps);   // 28.11.2026 Оксана: к вопросам после аудирования — кнопка «Послушать ещё раз»
