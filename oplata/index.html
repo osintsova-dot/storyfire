@@ -87,7 +87,7 @@ if(!o||Object.keys(u).length){o={entry_path:location.pathname,referrer_host:(doc
 
   <!-- 1. форма -->
   <section id="buy">
-    <h1 id="title">Предзаказ квеста</h1>
+    <h1 id="title">Место у костра</h1>
     <p class="lead" id="lead">Оплатите сейчас, и код придёт сразу. Истории откроются по одной с&nbsp;27&nbsp;декабря. А&nbsp;пока можно заглянуть в&nbsp;<a href="../prolog/">бесплатный Пролог</a>.</p>
     <form class="card" id="f" novalidate>
       <div class="sum">3 500 ₽<small>все 10 историй для семьи</small></div>
@@ -159,7 +159,7 @@ if(!o||Object.keys(u).length){o={entry_path:location.pathname,referrer_host:(doc
     return fetch(SRV[i]+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:c&&c.signal})
       .then(function(r){ clearTimeout(t); return r.json(); }).catch(function(){ clearTimeout(t); return post(path,body,i+1); }); }
   // после 27.12 это уже не предзаказ
-  if(Date.now()>=SF.opensAt(1).getTime()){ $('title').textContent='Купить квест'; $('lead').textContent='Код придёт сразу после оплаты. Все открытые истории можно пройти сегодня.'; }
+  if(Date.now()>=SF.opensAt(1).getTime()){ $('lead').textContent='Код придёт сразу после оплаты. Все открытые истории можно пройти сегодня.'; }
 
   var q=new URLSearchParams(location.search);
   if(q.get('pay')==='fail'){ show('fail'); return; }
