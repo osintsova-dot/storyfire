@@ -168,9 +168,13 @@ if(!o||Object.keys(u).length){o={entry_path:location.pathname,referrer_host:(doc
     return fetch(SRV[i]+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:c&&c.signal})
       .then(function(r){ clearTimeout(t); return r.json(); }).catch(function(){ clearTimeout(t); return post(path,body,i+1); }); }
   // предложение конференции: срок по источнику (?o=sherwood — до конца 30.11 по Новосибирску, иначе «6–7» — до конца 28.11 по Москве)
-  var OFFER=/[?&]o=sherwood/.test(location.search)?'sherwood':'six7';
-  var END=OFFER==='sherwood'?Date.parse('2026-12-01T00:00:00+07:00'):Date.parse('2026-11-29T00:00:00+03:00');
-  var WHEN=OFFER==='sherwood'?'до конца 30 ноября':'до 23:59 по Москве, 28 ноября';
+  // 02.12.2026: ?o=trial&c=<пробный код>&e=<мс> — учитель после суток пробы; срок проверяет сервер по самому коду, e только для таймера
+  var Q0=new URLSearchParams(location.search), PC=Q0.get('c')||'';
+  var OFFER=Q0.get('o')==='trial'?'trial':Q0.get('o')==='sherwood'?'sherwood':'six7';
+  var END=OFFER==='trial'?(PC?(+Q0.get('e')||Date.now()+864e5):0):OFFER==='sherwood'?Date.parse('2026-12-01T00:00:00+07:00'):Date.parse('2026-11-29T00:00:00+03:00');
+  var WHEN=OFFER==='trial'?'до '+new Date(END).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):OFFER==='sherwood'?'до конца 30 ноября':'до 23:59 по Москве, 28 ноября';
+  if(OFFER==='trial'){ $('lead').innerHTML='Цена для учителей, которые взяли пробные сутки. Код придёт сразу после оплаты, и все десять историй откроются сразу: ждать 27&nbsp;декабря не нужно.';
+    var cl=document.querySelector('#closed .lead'); if(cl) cl.innerHTML='Личный код за 2&nbsp;500&nbsp;₽ можно было купить в течение двух суток после пробы. Квест по-прежнему доступен на обычных условиях.'; }
   function tick(){ var left=END-Date.now(); if(left<=0){ if(!$('buy').hidden) show('closed'); return; }
     var h=Math.floor(left/3600000), m=Math.floor(left%3600000/60000);
     $('timer').textContent='Только '+WHEN+'. Осталось '+(h>=48?Math.floor(h/24)+' дн. ':'')+(h>=48?h%24:h)+' ч '+m+' мин.'; }
@@ -192,7 +196,7 @@ if(!o||Object.keys(u).length){o={entry_path:location.pathname,referrer_host:(doc
     if($('parent').value.trim().length<3){ m.textContent='Напишите имя и фамилию.'; $('parent').focus(); return; }
     if(!$('agree').checked){ m.textContent='Отметьте согласие на обработку данных.'; return; }
     $('pay').disabled=true; $('payCard').disabled=true; m.className='msg'; m.textContent='Открываем оплату…';
-    post('/pay/create',{product:'quest',plan:'teacher',offer:OFFER,method:METHOD,email:email,parent:$('parent').value.trim(),phone:$('phone').value.trim(),attribution:(function(){try{return JSON.parse(localStorage.getItem('sf_attr')||'null')||{}}catch(e){return {}}})()}).then(function(j){
+    post('/pay/create',{product:'quest',plan:'teacher',offer:OFFER,pc:PC,method:METHOD,email:email,parent:$('parent').value.trim(),phone:$('phone').value.trim(),attribution:(function(){try{return JSON.parse(localStorage.getItem('sf_attr')||'null')||{}}catch(e){return {}}})()}).then(function(j){
       if(j&&j.error==='offer_closed'){ show('closed'); return; }
       if(j&&j.error==='already_bought'){ $('pay').disabled=false; $('payCard').disabled=false; m.className='msg bad'; m.textContent='На эту почту личный код уже куплен: он один на человека. Письмо с кодом лежит в этой почте. Не нашли — напишите нам в бот.'; return; }
       if(!j||!j.payment_url) throw j;
