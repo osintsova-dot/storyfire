@@ -190,7 +190,7 @@ if(!o||Object.keys(u).length){o={entry_path:location.pathname,referrer_host:(doc
   // 02.12.2026: пробный код учителя на сутки закончился → ссылка на личный код за 2 500 ₽ (окно 48 часов проверяет сервер)
   function showWhy(j){ msg.className='msg bad'; var t=why(j); msg.textContent=j.reason==='expired'&&j.trial?'Пробные сутки закончились. Спасибо, что посмотрели квест!':t;
     if(j.reason==='expired'&&j.trial){ var a=document.createElement('a'); a.href='../kod/?o=trial&c='+encodeURIComponent(document.getElementById('code').value||'');
-      a.textContent='Купить свой код навсегда за 2 500 ₽'; msg.appendChild(document.createElement('br')); msg.appendChild(a); } }
+      a.textContent='Купить свой код за 2 500 ₽'; msg.appendChild(document.createElement('br')); msg.appendChild(a); } }
   var REASON={not_found:'Такого кода нет. Проверьте буквы и цифры.',expired:'Срок этого кода-просмотра закончился. Напишите нам, пришлём новый.',devices:'Код уже открыт на всех своих устройствах. Напишите нам, если сменили телефон.',blocked:'Код отключён. Напишите нам.',offline:'Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.',empty:'Введите код.',rate_limited:'Слишком много попыток. Подождите минуту.'};
   function draw(unlocked){
     var today=-1, now=Date.now();
