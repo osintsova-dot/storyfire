@@ -535,6 +535,25 @@ if(!o||Object.keys(u).length){o={entry_path:location.pathname,referrer_host:(doc
 </main>
 
 <script>
+// Семья, пришедшая через учителя, возвращается к его форме записи.
+(function(){
+  var source=location.hash.match(/^#school=(t[a-z0-9]{6})$/i);
+  if(!source) return;
+  var schoolPage='../p/school/?r='+source[1].toLowerCase();
+  var back=document.querySelector('header.top a[href="../"]');
+  var signup=document.querySelector('.end .cta a[href="../#price"]');
+  back.href=schoolPage;
+  back.querySelector('b').textContent='К описанию квеста';
+  signup.href=schoolPage+'#price';
+  signup.textContent='Записаться у учителя';
+  var reminder=document.querySelector('.end .cta a[href="../storyfire.ics"]');
+  if(reminder) reminder.href='../p/school/teacher.ics';
+  var gift=document.querySelector('.end li:last-child');
+  gift.lastChild.textContent='Именной сертификат за все десять историй';
+})();
+</script>
+
+<script>
 (function(){
   var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   var $=function(s,r){return (r||document).querySelector(s);}, $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s));};
@@ -1106,6 +1125,7 @@ if(!o||Object.keys(u).length){o={entry_path:location.pathname,referrer_host:(doc
 @media (prefers-reduced-motion:reduce){.mxr{transition:none}}
 </style>
 <script>(function(){try{
+if(/^#school=t[a-z0-9]{6}$/i.test(location.hash))return;
 var MX='https://max.ru/id245718463277_2_bot?start=remind',q=new URLSearchParams(location.search),lf=q.get('utm_medium')==='leadform';
 if(!lf){try{lf=(JSON.parse(localStorage.getItem('sf_attr')||'null')||{}).utm_medium==='leadform'}catch(e){}}
 if(!lf)return;

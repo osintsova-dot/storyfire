@@ -15,7 +15,7 @@
         }
       } catch (_) {}
     });
-    return;
+    // Сохраняем путь обратно к учителю даже после завершения сбора статистики.
   }
 
   function visitorFor(school, create) {
@@ -50,9 +50,9 @@
 
   var path = location.pathname.replace(/index\.html$/, '');
   if (path === '/p/school/') {
-    var codes = location.search.match(/[?&]r=[^&]*/ig) || [];
-    if (codes.length !== 1 || !/^[?&]r=t[a-z0-9]{6}$/i.test(codes[0])) return;
-    var school = codes[0].slice(3).toLowerCase();
+    var codes = location.search.slice(1).split('&').filter(function (p) { return /^(?:r|%[57]2)(?:=|$)/i.test(p); });
+    if (codes.length !== 1 || !/^r=t[a-z0-9]{6}$/i.test(codes[0])) return;
+    var school = codes[0].slice(2).toLowerCase();
     // Во фрагменте ссылки только открытый код учителя. Обычный Пролог идёт без метки.
     document.querySelectorAll('a[href="../../prolog/"]').forEach(function (a) {
       a.hash = 'school=' + school;

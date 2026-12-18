@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Story Fire//Story Fire//RU
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:teacher-storyfire-2026-night1@storyfire.ru
+DTSTAMP:20261029T000000Z
+DTSTART;VALUE=DATE:20261227
+DTEND;VALUE=DATE:20261228
+SUMMARY:Истории у костра. Первая история
+DESCRIPTION:Сегодня открывается История 1 (Alice).
+  Код доступа у учителя.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Завтра первая история квеста
+TRIGGER:-PT6H
+END:VALARM
+END:VEVENT
+END:VCALENDAR

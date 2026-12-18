@@ -52,6 +52,13 @@ pre{overflow-wrap:anywhere}
 .err{color:#ff9b8a}
 footer{margin-top:48px;color:var(--ink-3);font-size:14px}
 footer a{color:var(--gold)}
+.price-box{margin-top:20px;border-top:1px solid var(--line);padding-top:15px}
+.price-box p{margin:6px 0 12px;color:var(--ink-2);font-size:15px}
+.price-box #priceStatus{color:var(--gold);font-weight:600}
+.price-box .link{margin:10px 0}
+.price-box #priceCommand{font:600 16px/1.5 var(--body);color:var(--ink);word-break:normal;overflow-wrap:anywhere}
+.price-box button:disabled{opacity:.55;cursor:default}
+.price-box .small{font-size:14px;color:var(--ink-2)}
 </style>
 <!-- Top.Mail.Ru counter -->
 <script type="text/javascript">
@@ -72,16 +79,26 @@ if (w.opera == "[object Opera]") { d.addEventListener("DOMContentLoaded", f, fal
 ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function(n){if(q.get(n))u[n]=q.get(n).slice(0,160)});
 if(!o||Object.keys(u).length){o={entry_path:location.pathname,referrer_host:(document.referrer.match(/^https?:\/\/([^\/]+)/)||[])[1]||'',at:Date.now()};for(var n in u)o[n]=u[n];localStorage.setItem(k,JSON.stringify(o))}}catch(e){}})();
 </script>
+<script defer src="../../../sf-price.js"></script>
 </head>
 <body>
 <main>
   <p class="eyebrow">Speak &amp; Smile для школ</p>
   <h1>Материалы для родителей</h1>
-  <p class="lead">Тексты уже с вашей ссылкой: копируйте и отправляйте. Заявки родителей придут вам в бот «Speak&amp;Smile для школ». Ссылка работает до 25 декабря.</p>
+  <p class="lead">В текстах уже есть ваша ссылка. Проверьте цену перед отправкой. Заявки родителей придут вам в бот «Speak&amp;Smile для школ». Ссылка работает по 25 декабря включительно.</p>
 
   <div class="card" id="linkCard">
     <div class="link"><code id="link">—</code><button class="btn gold" data-copy="link">Скопировать ссылку</button><a class="btn ghost" id="qrBtn" href="#">QR-код</a></div>
-    <label class="price">Цена для семьи, ₽ <input id="price" inputmode="numeric" value="3 500" aria-label="Цена для семьи в рублях"> <span style="font-size:13px;color:var(--ink-3)">подставится в тексты</span></label>
+    <div id="priceControls" class="price-box">
+      <strong>Цена для семьи</strong>
+      <p id="priceStatus" role="status">Проверяем цену на странице родителей…</p>
+      <label class="price">Сумма в рублях <input id="price" inputmode="numeric" maxlength="7" placeholder="3 500" autocomplete="off"></label>
+      <p class="small">Рекомендуем 3 500 ₽. Вы можете назначить свою цену или указать 0 для бесплатного участия. Цена покупки кодов у нас останется прежней.</p>
+      <div class="link"><code id="priceCommand"></code><button type="button" class="btn gold" data-copy="priceCommand" id="copyPrice" disabled>Скопировать команду</button></div>
+      <p id="priceHint" aria-live="polite"></p>
+      <div class="link"><a class="btn ghost" rel="noopener noreferrer" target="_blank" href="https://max.ru/id245718463277_3_bot">Открыть бота в MAX</a><button type="button" class="btn ghost" id="reloadPrice">Обновить цену</button></div>
+    </div>
+    <label class="price" id="partnerPriceLabel" hidden style="display:none">Цена для текстов, ₽ <input id="partnerPrice" inputmode="numeric" value="3 500"></label>
   </div>
 
   <h2>План прогрева</h2>
@@ -94,17 +111,29 @@ if(!o||Object.keys(u).length){o={entry_path:location.pathname,referrer_host:(doc
 </main>
 <script>
 (function(){
-  var r=((location.search.match(/[?&]r=([a-z0-9-]{3,40})/i)||[])[1]||'').toLowerCase();
+  var codes=location.search.slice(1).split('&').filter(function(p){return /^(?:r|%[57]2)(?:=|$)/i.test(p);});
+  var r=codes.length===1 && /^r=t[a-z0-9]{6}$/i.test(codes[0]) ? codes[0].slice(2).toLowerCase() : '';
   // школы-партнёры со своей страницей (30.11.2026: Oxford Club, Таня) — ?p=oxford
   var PARTNER={oxford:'https://storyfire.ru/p/oxford/'};
   var pp=((location.search.match(/[?&]p=([a-z0-9-]{3,40})/i)||[])[1]||'').toLowerCase(); if(!PARTNER[pp]) pp='';
   var LINK=pp?PARTNER[pp]:(r?'https://storyfire.ru/p/school/?r='+r:'');
   var el=function(id){return document.getElementById(id)};
-  if(pp){ el('link').textContent=LINK; el('qrBtn').href='../qr.html?p='+pp; }
+  if(pp){ el('priceControls').hidden=true; el('partnerPriceLabel').hidden=false; el('partnerPriceLabel').style.display='flex'; el('link').textContent=LINK; el('qrBtn').href='../qr.html?p='+pp; }
   else if(!r){ el('linkCard').innerHTML='<p class="err">В адресе нет кода вашей ссылки. Откройте эту страницу из бота «Speak&amp;Smile для школ»: напишите там «ссылка».</p>'; }
   else { el('link').textContent=LINK; el('qrBtn').href='../qr.html?r='+r; }
   var DATA=null;
-  function fill(s){ var p=(el('price').value||'').trim()||'[цена]'; return String(s).replace(/\{link\}/g,LINK||'[ваша ссылка]').replace(/\{price\}/g,p); }
+  var published=null;
+  function fill(s){
+    var out=String(s).replace(/\{link\}/g,LINK||'[ваша ссылка]');
+    if(pp) return out.replace(/\{price\}/g,el('partnerPrice').value.trim()||'[цена]');
+    if(published>0) return out.replace(/\{price\}/g,published.toLocaleString('ru-RU'));
+    // До подтверждения в MAX шаблоны не обещают семье ни цену, ни бесплатный доступ.
+    var free=published===0;
+    return out.replace(/(?:Квест стоит |Стоимость — )?\{price\} ₽ за все каникулы(, до двух устройств)?\. /g,
+        function(_,devices){ return (free?'Участие бесплатное. ':'') + (devices?'Один код на два устройства. ':''); })
+      .replace(/\{price\} ₽ на всю семью/g,free?'Бесплатно для всей семьи':'Один код на всю семью')
+      .replace(/\{price\} ?₽?/g,free?'Бесплатно':'Уточните стоимость у учителя');
+  }
   function node(tag,cls,txt){ var n=document.createElement(tag); if(cls) n.className=cls; if(txt!=null) n.textContent=txt; return n; }
   var uid=0;
   function textCard(it){ var d=node('div','card text'); d.appendChild(node('h3',null,it.t)); if(it.h) d.appendChild(node('p','hint',it.h));
@@ -123,7 +152,12 @@ if(!o||Object.keys(u).length){o={entry_path:location.pathname,referrer_host:(doc
     el('more').textContent=DATA.more||'';
     if(DATA.lesson){ var L=DATA.lesson; el('lesson').hidden=false; el('lessonT').textContent=L.title; el('lessonWhy').textContent=L.why; var sc=el('lessonScript'); sc.innerHTML=''; (L.script||[]).forEach(function(t){ var li=document.createElement('li'); li.textContent=t; sc.appendChild(li); }); el('lessonTip').textContent=L.tip||''; var lt=el('lessonTexts'); lt.innerHTML=''; (L.texts||[]).forEach(function(it){ lt.appendChild(textCard(it)); }); } }
   fetch('kit.json?v='+Date.now()).then(function(r){return r.json()}).then(function(j){ DATA=j; render(); }).catch(function(){ el('plan').innerHTML='<li class="err">Не получилось загрузить материалы. Обновите страницу.</li>'; });
-  el('price').addEventListener('input',render);
+  if(pp) el('partnerPrice').addEventListener('input',render);
+  else if(r) document.addEventListener('sf-family-price',function(event){
+    var n=event.detail;
+    if(n!==null && !(Number.isInteger(n) && n>=0 && n<=999999)) return;
+    if(published!==n){ published=n; render(); }
+  });
   function copy(text,btn){ var ok=function(){ var o=btn.textContent; btn.classList.add('done'); btn.textContent='Скопировано ✓'; setTimeout(function(){btn.classList.remove('done'); btn.textContent=o;},1600); };
     if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(text).then(ok,function(){fallback(text);ok();}); } else { fallback(text); ok(); } }
   function fallback(text){ var ta=document.createElement('textarea'); ta.value=text; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(e){} ta.remove(); }
